@@ -4,7 +4,7 @@ version = 4
 
 [[package]]
 name = "albite-cli"
-version = "0.1.0"
+version = "0.4.1"
 dependencies = [
  "albite-core",
  "albite-dxil",
@@ -14,7 +14,7 @@ dependencies = [
 
 [[package]]
 name = "albite-core"
-version = "0.1.0"
+version = "0.4.1"
 dependencies = [
  "rspirv",
  "serde",
@@ -26,7 +26,7 @@ dependencies = [
 
 [[package]]
 name = "albite-dxil"
-version = "0.1.0"
+version = "0.4.1"
 dependencies = [
  "albite-core",
  "hassle-rs",
@@ -36,7 +36,7 @@ dependencies = [
 
 [[package]]
 name = "albite-glsl"
-version = "0.1.0"
+version = "0.4.1"
 dependencies = [
  "albite-core",
  "spirv-cross2",
@@ -45,7 +45,7 @@ dependencies = [
 
 [[package]]
 name = "albite-msl"
-version = "0.1.0"
+version = "0.4.1"
 dependencies = [
  "albite-core",
  "spirv-cross2",

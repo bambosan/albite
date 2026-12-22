@@ -1,5 +1,6 @@
-use crate::{error::PrepareError, options::*, stage_io::*};
-use std::path::{Path, PathBuf};
+use crate::{error::PrepareError, include_cache::IncludeCache, options::*, stage_io::*};
+use std::path::PathBuf;
+use std::sync::Arc;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum TranspileTarget {
@@ -27,12 +28,14 @@ pub struct PreparedSPIRV {
 
 pub struct Preprocessor {
     compiler: shaderc::Compiler,
+    include_cache: Arc<IncludeCache>,
 }
 
 impl Preprocessor {
     pub fn new() -> Result<Self, PrepareError> {
         Ok(Self {
             compiler: shaderc::Compiler::new()?,
+            include_cache: Arc::new(IncludeCache::new()),
         })
     }
 
@@ -42,7 +45,8 @@ impl Preprocessor {
         source: &str,
         target: TranspileTarget,
     ) -> Result<String, PrepareError> {
-        let copts = make_compile_options(options, target)?;
+        self.include_cache.begin_request();
+        let copts = make_compile_options(options, target, &self.include_cache)?;
         let filename = input_filename(options);
 
         Ok(self
@@ -60,7 +64,8 @@ pub fn compile_src_to_spirv(
     let stage = options.shader_type;
 
     let compiler = shaderc::Compiler::new()?;
-    let copts = make_compile_options(options, target)?;
+    let include_cache = Arc::new(IncludeCache::new());
+    let copts = make_compile_options(options, target, &include_cache)?;
     let filename = input_filename(options);
 
     let preprocessed = compiler
@@ -90,6 +95,7 @@ pub fn compile_src_to_spirv(
 fn make_compile_options(
     options: &Options,
     target: TranspileTarget,
+    include_cache: &Arc<IncludeCache>,
 ) -> Result<shaderc::CompileOptions<'static>, PrepareError> {
     let stage = options.shader_type;
 
@@ -130,10 +136,11 @@ fn make_compile_options(
     }
 
     let search_dirs = include_search_dirs(options);
+    let include_cache = Arc::clone(include_cache);
 
     copts.set_include_callback(move |requested, include_type, requesting_source, _depth| {
         let is_relative = include_type == shaderc::IncludeType::Relative;
-        match resolve_include(requested, is_relative, requesting_source, &search_dirs) {
+        match include_cache.resolve(requested, is_relative, requesting_source, &search_dirs) {
             Some((path, content)) => Ok(shaderc::ResolvedInclude {
                 resolved_name: path.to_string_lossy().into_owned(),
                 content,
@@ -161,25 +168,4 @@ fn include_search_dirs(options: &Options) -> Vec<PathBuf> {
     }
     dirs.extend(options.include_dirs.iter().cloned());
     dirs
-}
-
-fn resolve_include(
-    requested: &str,
-    is_relative: bool,
-    requesting_source: &str,
-    search_dirs: &[PathBuf],
-) -> Option<(PathBuf, String)> {
-    if is_relative && let Some(requesting_dir) = Path::new(requesting_source).parent() {
-        let candidate = requesting_dir.join(requested);
-        if let Ok(content) = std::fs::read_to_string(&candidate) {
-            return Some((candidate, content));
-        }
-    }
-    for dir in search_dirs {
-        let candidate = dir.join(requested);
-        if let Ok(content) = std::fs::read_to_string(&candidate) {
-            return Some((candidate, content));
-        }
-    }
-    None
 }

@@ -1,6 +1,7 @@
 pub mod attrib;
 pub mod container;
 pub mod error;
+pub mod include_cache;
 pub mod options;
 pub mod prepare_spirv;
 pub mod spirv_reflect;
