@@ -7,7 +7,6 @@ USAGE:
     albite -f <INPUT> --type <TYPE> -p <PROFILE> [OPTIONS]
 
 EXAMPLE:
-    albite -f shader.vert --type v -p 310_es
     albite -f shader.vert --type v -p 310_es -o shader.bin
 
 REQUIRED:
@@ -75,17 +74,6 @@ These macros are defined before the shader is compiled. Each one is set to `1`.
 | `TRANSPILE_TARGET__MSL` | profile `msl` |
 | `TRANSPILE_TARGET__HLSL` | profile `s_6_0` or `s_6_5` |
 
-Example:
-
-```glsl
-#if SHADER_STAGE__VERTEX
-    // vertex only code
-#endif
-
-#if TRANSPILE_TARGET__MSL
-    // Metal only code
-#endif
-```
 
 ## Container Format
 
@@ -99,19 +87,19 @@ For the current container, there are always two sections: `META` and `CODE`.
 Byte offset
 
 0x0000  +--------------------------------------------+
-        | Magic: "ALBI"                   4 bytes    |
+        | Magic: "ALBI"                      4 bytes |
 0x0004  +--------------------------------------------+
-        | Version                         u16 LE     |
+        | Version                             u16 LE |
 0x0006  +--------------------------------------------+
-        | Section count                   u16 LE     |
+        | Section count                       u16 LE |
 0x0008  +--------------------------------------------+
-        | tag                             4 bytes    |
-        | data offset                     u32 LE     |
-        | data size                       u32 LE     |
+        | tag                                4 bytes |
+        | data offset                         u32 LE |
+        | data size                           u32 LE |
 0x0014  +--------------------------------------------+
-        | tag                             4 bytes    |
-        | data offset                     u32 LE     |
-        | data size                       u32 LE     |
+        | tag                                4 bytes |
+        | data offset                        u32 LE  |
+        | data size                          u32 LE  |
 0x0020  +--------------------------------------------+
         | META payload (UTF-8 JSON)                  |
         |                                            |
@@ -121,16 +109,6 @@ Byte offset
         |                                            |
         | ...                                        |
         +--------------------------------------------+
-```
-
-With two sections, the data area starts at `0x20` (32 bytes):
-
-```text
-[ Header: 8 bytes ]
-[ META table entry: 12 bytes ]
-[ CODE table entry: 12 bytes ]
-[ META data ]
-[ CODE data ]
 ```
 
 There is no padding, alignment, compression, or extra footer added by the writer.
@@ -143,7 +121,3 @@ There is no padding, alignment, compression, or extra footer added by the writer
 - [hassle-rs](https://crates.io/crates/hassle-rs): binds to DirectX Shader Compiler.
 
 Also uses `serde`, `serde_json` and `thiserror`.
-
-## AI / LLM Assistance
-
-This project was developed with assistance from AI/LLM tools. All generated code and suggestions were 100% reviewed and refined by human.
